@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV Anti_Crime Sector | Command Center</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <!-- Google Fonts: Roboto & Orbitron (Cyber Theme) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&family=Roboto:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Cyber CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="cyber-theme">
+
+    <!-- TOP CONTROL BAR -->
+    <nav class="navbar navbar-dark bg-cyber-dark border-bottom border-cyber-blue p-0">
+        <div class="container-fluid d-flex justify-content-between align-items-center py-2">
+            <div class="d-flex align-items-center">
+                <img src="{{ url_for('static', filename='images/logo_icon.png') }}" alt="Logo"
+                    class="me-3 border border-dark rounded-circle" style="height: 50px; width: 50px;">
+                <div>
+                    <h4 class="m-0 font-orbitron tracking-wider text-light">CCTV <span
+                            class="text-cyber-blue">Anti_Crime Sector</span></h4>
+                    <small class="text-muted text-uppercase tracking-widest" style="font-size: 0.7em;">Government
+                        Surveillance Interface v2.4</small>
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <div class="text-end">
+                    <div class="text-uppercase text-xs text-muted">System Status</div>
+                    <div class="text-success fw-bold tracking-wide"><i class="fas fa-circle fa-xs me-1 blink"></i>
+                        ONLINE / MONITORING</div>
+                </div>
+                <div class="text-end border-start border-secondary ps-4">
+                    <div class="text-uppercase text-xs text-muted">Local Time</div>
+                    <div id="system-clock" class="font-monospace text-light fs-5">00:00:00</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid h-100 flex-grow-1 d-flex p-0 overflow-hidden">
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="d-flex flex-column flex-shrink-0 p-3 bg-cyber-black border-end border-cyber-blue"
+            style="width: 240px; height: calc(100vh - 70px);">
+            <ul class="nav nav-pills flex-column mb-auto gap-2">
+                <li class="nav-item">
+                    <a href="/" class="nav-link active cyber-link" aria-current="page">
+                        <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a href="/" class="nav-link text-light cyber-link">
+                        <i class="fas fa-video me-2"></i> Live Feeds
+                    </a>
+                </li>
+                <li>
+                    <a href="/history" class="nav-link text-light cyber-link position-relative">
+                        <i class="fas fa-bell me-2"></i> Alerts
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            id="nav-alert-badge">
+                            0
+                        </span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/history" class="nav-link text-light cyber-link">
+                        <i class="fas fa-user-check me-2"></i> Verification
+                    </a>
+                </li>
+                <li>
+                    <a href="/history" class="nav-link text-light cyber-link">
+                        <i class="fas fa-database me-2"></i> Event Logs
+                    </a>
+                </li>
+                <hr class="text-secondary">
+                {% if user.role == 'admin' %}
+                <li>
+                    <a href="/admin" class="nav-link text-danger cyber-link">
+                        <i class="fas fa-user-shield me-2"></i> Admin Panel
+                    </a>
+                </li>
+                {% endif %}
+                <li>
+                    <a href="/logout" class="nav-link text-muted cyber-link">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </li>
+            </ul>
+            <div class="mt-auto p-3 border border-secondary rounded bg-dark-glass">
+                <div class="d-flex align-items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-user-circle fa-2x text-cyber-blue"></i>
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <div class="small fw-bold text-light">Officer: {{ user.officer_id }}</div>
+                        <div class="text-xs text-muted">Role: {{ user.role|upper }}</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-grow-1 p-3 bg-cyber-bg overflow-auto">
+            <div class="row h-100">
+
+                <!-- CENTER PANEL: VIDEO FEED -->
+                <div class="col-lg-8 d-flex flex-column">
+                    <!-- Video Feed Card -->
+                    <div class="card bg-cyber-black border-cyber-blue shadow-lg mb-3 flex-grow-1">
+                        <div
+                            class="card-header bg-dark-glass d-flex justify-content-between align-items-center border-bottom border-cyber-blue-dim">
+                            <h5 class="m-0 font-orbitron text-cyber-blue"><i class="fas fa-eye me-2"></i>LIVE FEED:
+                                CAM-01 [NORTH GATE]</h5>
+                            <span class="badge bg-danger blink">REC</span>
+                        </div>
+                        <div class="card-body p-0 position-relative d-flex justify-content-center align-items-center bg-black overflow-hidden"
+                            id="video-container">
+
+                            <!-- FLASK VIDEO FEED SOURCE -->
+                            <img src="{{ url_for('video_feed') }}" class="img-fluid w-100 h-100 object-fit-contain"
+                                alt="Awaiting Signal..." style="max-height: 65vh;">
+
+                            <!-- Overlay Grid for aesthetic -->
+                            <div class="grid-overlay"></div>
+
+                            <!-- Scanning Line Animation -->
+                            <div class="scan-line"></div>
+                        </div>
+                        <div
+                            class="card-footer bg-dark-glass border-top border-secondary text-muted d-flex justify-content-between text-xs font-monospace">
+                            <span>FPS: 24.0</span>
+                            <span>RES: 1080p</span>
+                            <span>LATENCY: 12ms</span>
+                            <span>AI MODEL: YOLOv8-Custom</span>
+                        </div>
+                    </div>
+
+                    <!-- Recent Alerts List (Horizontal) -->
+                    <div class="card bg-cyber-black border-secondary shadow mb-3" style="min-height: 200px;">
+                        <div class="card-header bg-dark-glass text-light font-orbitron small py-1">
+                            <i class="fas fa-history me-2"></i>RECENT DETECTIONS
+                        </div>
+                        <div class="card-body p-2 overflow-auto">
+                            <div class="d-flex gap-3" id="recent-alerts-container">
+                                <!-- Alert Cards injected by JS -->
+                                <div class="text-muted text-center w-100 mt-4 small fst-italic">Waiting for detection
+                                    events...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT PANEL: THREAT DETAILS & ACTIONS -->
+                <div class="col-lg-4 d-flex flex-column">
+
+                    <!-- ALERT DETAIL CARD -->
+                    <div class="card bg-cyber-black border-danger shadow-lg mb-3 flex-grow-1">
+                        <div
+                            class="card-header bg-danger text-white font-orbitron d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-exclamation-triangle me-2"></i>THREAT ANALYSIS</span>
+                            <span class="badge bg-black text-danger border border-danger blink"
+                                id="threat-badge">WAITING</span>
+                        </div>
+
+                        <div class="card-body d-flex flex-column justify-content-between p-4 text-center">
+                            <!-- Placeholder when no alert -->
+                            <div id="no-alert-placeholder" class="my-auto opacity-50">
+                                <i class="fas fa-radar fa-4x text-muted mb-3"></i>
+                                <p class="text-muted font-monospace">SYSTEM SCANNING...</p>
+                            </div>
+
+                            <!-- Active Alert Content (Hidden by default) -->
+                            <div id="active-alert-content" class="d-none">
+                                <div class="alert-image-box mb-3 border border-secondary rounded overflow-hidden position-relative mx-auto"
+                                    style="height: 180px; width: 100%;">
+                                    <!-- Use a generic placeholder or dynamic image -->
+                                    <div
+                                        class="w-100 h-100 bg-dark d-flex align-items-center justify-content-center text-secondary">
+                                        <i class="fas fa-camera fa-2x"></i>
+                                    </div>
+                                    <div
+                                        class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+                                        <span
+                                            class="text-xs text-uppercase bg-black px-2 text-danger border border-danger">Snapshot</span>
+                                    </div>
+                                </div>
+
+                                <h2 class="font-orbitron text-light mb-1" id="alert-object-name">UNKNOWN</h2>
+                                <h5 class="text-muted mb-4 font-monospace" id="alert-confidence">Confidence: --%</h5>
+
+                                <div class="row g-2 mb-4 text-start">
+                                    <div class="col-6">
+                                        <div class="p-2 border border-secondary rounded bg-dark-glass">
+                                            <div class="text-xs text-muted text-uppercase">Threat Level</div>
+                                            <div class="fw-bold text-danger" id="alert-level">HIGH</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="p-2 border border-secondary rounded bg-dark-glass">
+                                            <div class="text-xs text-muted text-uppercase">Zone</div>
+                                            <div class="fw-bold text-light">Public-A</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="p-2 border border-secondary rounded bg-dark-glass">
+                                            <div class="text-xs text-muted text-uppercase">Recommendation</div>
+                                            <div class="text-warning small" id="alert-recommendation">Verify
+                                                immediately. Possible weapon detected.</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-danger btn-lg font-orbitron tracking-wider glow-effect"
+                                        onclick="confirmThreat()">
+                                        <i class="fas fa-check-circle me-2"></i>CONFIRM THREAT
+                                    </button>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <button class="btn btn-outline-warning w-100" onclick="markUncertain()">
+                                                <i class="fas fa-question me-1"></i>Uncertain
+                                            </button>
+                                        </div>
+                                        <div class="col-6">
+                                            <button class="btn btn-outline-secondary w-100" onclick="ignoreThreat()">
+                                                <i class="fas fa-times me-1"></i>Ignore
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STATISTICS / MINIGRAPH -->
+                    <div class="card bg-cyber-black border-secondary" style="height: 30%;">
+                        <div class="card-header bg-dark-glass p-2 text-xs text-muted text-uppercase">Daily Detection
+                            Stats</div>
+                        <div class="card-body d-flex align-items-end justify-content-around p-3">
+                            <!-- CSS-only simple bars -->
+                            <div class="text-center">
+                                <div class="d-flex align-items-end justify-content-center" style="height: 80px;">
+                                    <div style="width: 20px; height: 30%; background: #4caf50;" class="rounded-top">
+                                    </div>
+                                </div>
+                                <div class="text-xs mt-1 text-muted">Safe</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="d-flex align-items-end justify-content-center" style="height: 80px;">
+                                    <div style="width: 20px; height: 15%; background: #ff9800;" class="rounded-top">
+                                    </div>
+                                </div>
+                                <div class="text-xs mt-1 text-muted">Susp.</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="d-flex align-items-end justify-content-center" style="height: 80px;">
+                                    <div style="width: 20px; height: 5%; background: #f44336;" class="rounded-top">
+                                    </div>
+                                </div>
+                                <div class="text-xs mt-1 text-muted">Danger</div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- AUDIO FOR ALERTS -->
+    <audio id="alert-audio" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- CUSTOM LOGIC -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

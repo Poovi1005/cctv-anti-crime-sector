@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>CCTV Anti_Crime Sector | Event Logs</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="cyber-theme">
+
+    <nav class="navbar navbar-dark bg-cyber-black border-bottom border-cyber-blue mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand font-orbitron text-light" href="/">
+                <i class="fas fa-arrow-left me-2"></i> BACK TO DASHBOARD
+            </a>
+            <span class="navbar-text text-cyber-blue font-orbitron">SYSTEM LOGS ARCHIVE</span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card bg-cyber-black border-cyber-blue shadow-lg">
+            <div class="card-header bg-dark-glass d-flex justify-content-between align-items-center">
+                <h5 class="text-light font-orbitron m-0">DETECTION HISTORY</h5>
+                <button class="btn btn-sm btn-outline-secondary" onclick="location.reload()"><i class="fas fa-sync"></i>
+                    Refresh</button>
+            </div>
+
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0" style="background: transparent;">
+                        <thead class="text-cyber-blue text-uppercase small border-bottom border-secondary">
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Object Detected</th>
+                                <th>Confidence</th>
+                                <th>Zone Details</th>
+                                <th>Threat Level</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                            <tr class="align-middle">
+                                <td class="font-monospace text-muted">{{ event.timestamp }}</td>
+                                <td class="fw-bold">{{ event.object_name }}</td>
+                                <td class="text-xs">{{ "%.0f"|format(event.confidence * 100) }}%</td>
+                                <td class="text-xs text-muted">{{ event.zone }}</td>
+                                <td>
+                                    {% if event.threat_level == 'HIGH' %}
+                                    <span class="badge bg-danger text-black w-100">HIGH</span>
+                                    {% elif event.threat_level == 'MEDIUM' %}
+                                    <span class="badge bg-warning text-black w-100">MED</span>
+                                    {% else %}
+                                    <span class="badge bg-success text-black w-100">LOW</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if event.status == 'Pending' %}
+                                    <span class="badge border border-warning text-warning">Pending</span>
+                                    {% elif event.status == 'Confirmed' %}
+                                    <span class="badge border border-danger text-danger">VERIFIED</span>
+                                    {% else %}
+                                    <span class="badge border border-secondary text-muted">Ignored</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">No events recorded in the database.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer bg-dark-glass text-muted text-xs border-top border-secondary">
+                Showing last 50 events. Archive rotation every 24h.
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
